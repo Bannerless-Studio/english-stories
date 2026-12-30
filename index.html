@@ -253,8 +253,9 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .parent-stat .lbl{font-size:13px;color:var(--muted);margin-top:2px}
 .mastery-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
 .mastery-row:last-child{border-bottom:none}
-.bar-track{height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-top:6px}
-.bar-fill{height:100%;background:var(--accent);border-radius:999px}
+.bar-track{position:relative;height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-top:6px}
+.bar-fill-soft{position:absolute;top:0;left:0;bottom:0;background:rgba(13,138,95,0.28);border-radius:999px}
+.bar-fill{position:relative;height:100%;background:var(--accent);border-radius:999px}
 .toggle-row{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:12px 0;border-bottom:1px solid var(--border);
@@ -433,7 +434,14 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
     return a;
   };
 
+  function storyPassed(st) {
+    const rec = state.done[st.id];
+    return !!rec && (rec.mastered || (rec.bestScore || 0) >= Math.ceil(st.questions.length * 2 / 3));
+  }
+
   function recommendedStory() {
+    const nextUnpassed = STORIES.find(st => !storyPassed(st));
+    if (nextUnpassed) return nextUnpassed;
     const unmastered = STORIES.find(st => !state.done[st.id]?.mastered);
     return unmastered || STORIES[0];
   }
@@ -598,6 +606,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
         const isNext = st.id === rec.id;
         let badge = '';
         if (isDone) badge = '<span class="story-badge ok">✓</span>';
+        else if (isNext && recInfo && recInfo.reads > 0) badge = `<span class="story-badge rec">${S.nextBadge} · ${fmtNum(recInfo.bestScore)}/${fmtNum(st.questions.length)}</span>`;
         else if (isNext) badge = `<span class="story-badge rec">${S.nextBadge}</span>`;
         else if (recInfo && recInfo.reads > 0) badge = `<span class="story-badge try">${fmtNum(recInfo.bestScore)}/${fmtNum(st.questions.length)}</span>`;
         return `
@@ -718,7 +727,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   function renderComplete() {
     const st = session.story;
     const idx = STORIES.findIndex(x => x.id === st.id);
-    const nextStory = STORIES[(idx + 1) % STORIES.length];
+    const nextStory = idx + 1 < STORIES.length ? STORIES[idx + 1] : null;
     const clean = session.firstTryCount === session.questions.length;
 
     return `
@@ -741,8 +750,10 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
           </div>
         </div>
         <div class="btn-stack">
-          <button class="primary-btn" onclick="window.__openStory('${nextStory.id}')">${S.nextStory}: ${nextStory.title} →</button>
-          <button class="secondary-btn" onclick="window.__openStory('${st.id}')">${S.readAgain}</button>
+          ${nextStory
+            ? `<button class="primary-btn" onclick="window.__openStory('${nextStory.id}')">${S.nextStory}: ${nextStory.title} →</button>
+          <button class="secondary-btn" onclick="window.__openStory('${st.id}')">${S.readAgain}</button>`
+            : `<button class="primary-btn" onclick="window.__openStory('${st.id}')">${S.readAgain}</button>`}
           <button class="secondary-btn" onclick="window.__goHome()">${S.allStories}</button>
         </div>
       </div>
@@ -756,15 +767,17 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
     const rows = LEVELS.map(lvl => {
       const list = STORIES.filter(x => x.level === lvl.id);
       const m = list.filter(x => state.done[x.id]?.mastered).length;
+      const r = list.filter(x => (state.done[x.id]?.reads || 0) > 0).length;
       const pct = Math.round((m / list.length) * 100);
+      const softPct = Math.round((r / list.length) * 100);
       return `
         <div class="mastery-row">
           <div style="flex:1">
             <div style="display:flex;justify-content:space-between;font-weight:600;font-size:14px">
               <span>${S.levelLabel} ${fmtNum(lvl.id)} · ${lvl.title}</span>
-              <span style="color:var(--muted)">${fmtNum(m)}/${fmtNum(list.length)}</span>
+              <span style="color:var(--muted)">${fmtNum(m)}/${fmtNum(list.length)}${r > m ? ` (+${fmtNum(r - m)})` : ''}</span>
             </div>
-            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <div class="bar-track"><div class="bar-fill-soft" style="width:${softPct}%"></div><div class="bar-fill" style="width:${pct}%"></div></div>
           </div>
         </div>`;
     }).join('');

@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Little Stories — Early Reading & Questions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7f5;
+  --surface:#ffffff;
+  --surface-2:#f0f2ef;
+  --ink:#141918;
+  --muted:#5a6360;
+  --border:#e3e7e4;
+  --accent:#0d8a5f;
+  --accent-soft:#e8f5ef;
+  --accent-dark:#096b49;
+  --amber:#b45309;
+  --amber-bg:#fef5e7;
+  --amber-border:#f1cc8c;
+  --coral:#d64545;
+  --coral-soft:#fdeeee;
+  --shadow:0 2px 10px rgba(20,25,24,0.05);
+  --radius:18px;
+  --font:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--font);min-height:100dvh;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;padding:0}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.app{max-width:600px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:76px}
+
+.topbar{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;
+  background:rgba(246,247,245,0.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px}
+.brand-mark{
+  width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;
+  display:grid;place-items:center;font-size:18px;font-weight:700;flex-shrink:0;
+}
+.icon-btn{
+  width:38px;height:38px;border-radius:11px;background:var(--surface);border:1px solid var(--border);
+  display:grid;place-items:center;color:var(--ink);transition:transform .1s;
+}
+.icon-btn:active{transform:scale(0.95)}
+.icon-btn.muted{color:var(--muted);background:var(--surface-2)}
+
+.main{flex:1;padding:16px}
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:20px;
+}
+
+.hero{text-align:center;padding:22px 20px;margin-bottom:14px}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent-dark);
+  font-size:13px;font-weight:600;margin-bottom:10px;
+}
+.hero h1{margin:0 0 6px;font-size:25px;line-height:1.3}
+.hero p{margin:0 0 16px;color:var(--muted);font-size:15px}
+.primary-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;max-width:320px;min-height:54px;padding:12px 22px;
+  border-radius:16px;background:var(--accent);color:#fff;font-size:18px;font-weight:700;
+  box-shadow:0 3px 0 var(--accent-dark);transition:transform .1s,background .15s;
+}
+.primary-btn:hover{background:#0b7c55}
+.primary-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--accent-dark)}
+.secondary-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:46px;padding:10px 18px;border-radius:14px;
+  background:var(--surface);border:1.5px solid var(--border);color:var(--ink);
+  font-size:15px;font-weight:600;
+}
+.secondary-btn:active{transform:scale(0.97)}
+.secondary-btn:disabled{opacity:0.4;cursor:default}
+
+.level-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin:18px 2px 8px;
+}
+.level-title{font-size:14px;font-weight:700;color:var(--muted)}
+.level-sub{font-size:12px;color:var(--muted)}
+
+.story-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.story-card{
+  background:var(--surface);border:1.5px solid var(--border);border-radius:16px;
+  padding:14px 12px;text-align:left;position:relative;
+  display:flex;flex-direction:column;gap:6px;min-height:112px;
+  transition:border-color .15s,transform .1s;
+}
+.story-card:hover{border-color:#c6d1cc;box-shadow:var(--shadow)}
+.story-card:active{transform:scale(0.98)}
+.story-card.next-up{border-color:var(--accent);background:linear-gradient(0deg,#fff,#fafdfb)}
+.story-card.done{border-color:#a8dac6}
+.story-ic{font-size:34px;line-height:1}
+.story-name{font-size:16px;font-weight:700;line-height:1.3}
+.story-meta{font-size:12px;color:var(--muted);margin-top:auto}
+.story-badge{
+  position:absolute;top:10px;right:10px;
+  font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;
+}
+.story-badge.ok{background:var(--accent);color:#fff}
+.story-badge.rec{background:var(--accent-soft);color:var(--accent-dark)}
+.story-badge.try{background:var(--amber-bg);color:var(--amber)}
+
+/* Reader & Quiz shared header */
+.play-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.back-btn{
+  width:40px;height:40px;border-radius:12px;background:var(--surface);border:1px solid var(--border);
+  display:grid;place-items:center;flex-shrink:0;font-size:18px;
+}
+.progress-dots{flex:1;display:flex;align-items:center;gap:6px}
+.pdot{flex:1;height:10px;border-radius:999px;background:var(--border);transition:background .25s}
+.pdot.done{background:var(--accent)}
+.pdot.current{background:#a5d6c3}
+.round-count{font-size:14px;font-weight:700;color:var(--muted);min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* Story page card */
+.page-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:22px;
+  box-shadow:var(--shadow);padding:18px 18px 24px;margin-bottom:14px;
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+}
+.page-top{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;
+}
+.story-tag{
+  font-size:13px;font-weight:700;color:var(--muted);background:var(--surface-2);
+  padding:5px 11px;border-radius:999px;
+}
+.speak-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  height:40px;padding:0 15px;border-radius:999px;
+  background:var(--accent-soft);color:var(--accent-dark);font-weight:700;font-size:14px;
+  flex-shrink:0;
+}
+.speak-btn:active{transform:scale(0.94)}
+
+.scene-stage{
+  width:104px;height:104px;border-radius:26px;background:var(--bg);border:1.5px solid var(--border);
+  display:grid;place-items:center;font-size:58px;line-height:1;margin:6px 0 18px;
+}
+.story-text{
+  font-size:26px;font-weight:600;line-height:1.55;color:var(--ink);
+  margin:0;max-width:460px;
+}
+.page-nav{
+  display:flex;gap:10px;width:100%;
+}
+.page-nav .secondary-btn{flex:1}
+.page-nav .primary-btn{flex:1.6;max-width:none}
+
+/* Quiz card */
+.quiz-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:22px;
+  box-shadow:var(--shadow);padding:18px 18px 22px;margin-bottom:14px;
+}
+.q-text{
+  font-size:22px;font-weight:700;line-height:1.45;margin:10px 0 4px;color:var(--ink);
+}
+.choices-col{display:flex;flex-direction:column;gap:10px;width:100%}
+.choices-col.cooling .opt-btn{pointer-events:none}
+.opt-btn{
+  width:100%;min-height:62px;padding:14px 18px;border-radius:16px;text-align:left;
+  background:var(--surface);border:2px solid var(--border);box-shadow:0 3px 0 #dfe4e1;
+  font-size:19px;font-weight:600;line-height:1.35;color:var(--ink);
+  display:flex;align-items:center;gap:12px;
+  transition:transform .1s,background .15s,border-color .15s;
+}
+.opt-btn:hover:not(:disabled){border-color:#b8c7c0}
+.opt-btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #dfe4e1}
+.opt-btn.correct{
+  background:var(--accent);border-color:var(--accent-dark);color:#fff;
+  box-shadow:0 3px 0 var(--accent-dark);
+}
+.opt-btn.shake{
+  border-color:var(--amber);background:var(--amber-bg);
+  animation:softShake .42s ease;
+}
+@keyframes softShake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-6px)}
+  40%{transform:translateX(6px)}
+  60%{transform:translateX(-4px)}
+  80%{transform:translateX(4px)}
+}
+.opt-letter{
+  width:32px;height:32px;border-radius:10px;background:var(--surface-2);color:var(--muted);
+  display:grid;place-items:center;font-size:15px;font-weight:700;flex-shrink:0;
+}
+.opt-btn.correct .opt-letter{background:rgba(255,255,255,0.22);color:#fff}
+
+.quiz-tools{
+  display:flex;justify-content:center;margin-top:12px;min-height:40px;
+}
+.lookback-btn{
+  display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;
+  background:var(--amber-bg);border:1.5px solid var(--amber-border);color:var(--amber);
+  font-size:14px;font-weight:700;
+}
+.feedback-banner{
+  min-height:30px;margin-top:10px;display:flex;align-items:center;justify-content:center;
+  font-size:17px;font-weight:700;color:var(--accent-dark);text-align:center;
+}
+.feedback-banner.try{color:var(--amber)}
+
+/* Look-back modal */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:50;background:rgba(20,25,24,0.45);
+  display:flex;align-items:flex-end;justify-content:center;padding:12px;
+}
+.modal-sheet{
+  width:100%;max-width:560px;max-height:78dvh;overflow-y:auto;
+  background:var(--surface);border-radius:22px;padding:18px;
+  box-shadow:0 12px 36px rgba(0,0,0,0.2);
+}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;
+}
+.modal-title{font-size:18px;font-weight:700}
+.modal-line{
+  display:flex;align-items:flex-start;gap:10px;padding:10px 12px;
+  border-radius:12px;background:var(--bg);margin-bottom:8px;font-size:18px;line-height:1.5;
+}
+.modal-ic{font-size:24px;line-height:1.2;flex-shrink:0}
+
+/* Complete & Progress */
+.complete-card{text-align:center;padding:26px 20px}
+.trophy{font-size:56px;line-height:1;margin-bottom:10px}
+.complete-card h2{margin:0 0 6px;font-size:25px}
+.complete-card p{margin:0 0 18px;color:var(--muted);font-size:15px}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.stat-box{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px 8px}
+.stat-val{font-size:23px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:2px}
+.btn-stack{display:flex;flex-direction:column;gap:10px;align-items:center}
+
+.parent-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.parent-stat{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px}
+.parent-stat .val{font-size:26px;font-weight:700}
+.parent-stat .lbl{font-size:13px;color:var(--muted);margin-top:2px}
+.mastery-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+.mastery-row:last-child{border-bottom:none}
+.bar-track{height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-top:6px}
+.bar-fill{height:100%;background:var(--accent);border-radius:999px}
+.toggle-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 0;border-bottom:1px solid var(--border);
+}
+.toggle-row:last-child{border-bottom:none}
+.switch{
+  width:48px;height:28px;border-radius:999px;background:#cfd6d2;position:relative;flex-shrink:0;
+}
+.switch::after{
+  content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,0.2);transition:transform .15s;
+}
+.switch.on{background:var(--accent)}
+.switch.on::after{transform:translateX(20px)}
+.danger-btn{
+  margin-top:12px;padding:10px 14px;border-radius:12px;
+  background:var(--coral-soft);color:var(--coral);font-weight:600;font-size:14px;
+}
+
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:20;
+  background:rgba(255,255,255,0.95);backdrop-filter:blur(10px);
+  border-top:1px solid var(--border);
+  padding:6px 16px calc(6px + env(safe-area-inset-bottom));
+}
+.bottom-nav-inner{
+  max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;
+}
+.nav-btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:48px;border-radius:12px;color:var(--muted);font-size:12px;font-weight:600;
+}
+.nav-btn.active{color:var(--accent-dark);background:var(--accent-soft)}
+.nav-ic{font-size:19px;line-height:1}
+
+@media (max-width:380px){
+  .story-text{font-size:23px}
+  .q-text{font-size:20px}
+  .opt-btn{font-size:17px;min-height:56px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">St</div>
+      <span>Little Stories</span>
+    </div>
+    <button class="icon-btn" id="btnMute" onclick="toggleMute()" aria-label="Sound">🔊</button>
+  </header>
+
+  <main class="main" id="main"></main>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" id="navStories" onclick="setTab('stories')">
+        <span class="nav-ic">📖</span>
+        <span>Stories</span>
+      </button>
+      <button class="nav-btn" id="navProgress" onclick="setTab('progress')">
+        <span class="nav-ic">📊</span>
+        <span>Progress</span>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<script>
+(() => {
+  const STORE_KEY = 'en_stories_v1';
+  const DIGITS = null;
+  const OPT_LETTERS = ["A","B","C"];
+  const SPEECH_LANG = 'en-GB';
+  const S = {"soundAria":"Sound","navStories":"Stories","navProgress":"Progress","heroBadge":"Read first, then answer","heroTitle":"Ready to read?","startBtn":"Start reading","levelLabel":"Level","nextBadge":"Next","pagesUnit":"pages","qsUnit":"Qs","backAria":"Back","listen":"Listen","prevPage":"Back","nextPage":"Next page","toQuestions":"Answer questions","lookBack":"Look back at story","closeBtn":"Close","tryAgain":"Try again — look back at the story if needed!","revealPrefix":"Answer: ","praises":["Well done!","Great job!","Brilliant!"],"doneClean":"Brilliant reading!","doneGood":"Story finished!","firstTry":"First try","masteredLbl":"Mastered","readsLbl":"Stories read","nextStory":"Next story","readAgain":"Read again","allStories":"All stories","accuracyLbl":"First-try accuracy","levelProgress":"Level progress","settingsTitle":"Settings","autoReadLabel":"Auto-read pages aloud","soundFxLabel":"Gentle sound effects","resetBtn":"Reset all progress","resetConfirm":"Reset all saved reading progress?"};
+  const LEVELS = [{"id":1,"title":"Very Short Sentences","sub":"3 short CVC pages"},{"id":2,"title":"Digraphs & Blends","sub":"4 crisp pages"},{"id":3,"title":"Everyday Adventures","sub":"Simple story plots"},{"id":4,"title":"Growing Reader","sub":"Richer scenes & details"},{"id":5,"title":"Story Explorer","sub":"Think why & how"}];
+  const STORIES = [{"id":"s01","level":1,"ic":"🐱","title":"The Red Mat","pages":[{"ic":"🐱","text":"A fat cat sat on a red mat."},{"ic":"☀️","text":"The sun was warm on the mat."},{"ic":"😴","text":"The cat had a long nap."}],"questions":[{"q":"Where did the cat sit?","choices":["On a red mat","In a big box","On a bed"],"ans":0},{"q":"How did the sun feel?","choices":["Cold","Warm","Wet"],"ans":1},{"q":"What did the cat do?","choices":["Ran fast","Ate jam","Had a nap"],"ans":2}]},{"id":"s02","level":1,"ic":"🐶","title":"Sam and His Dog","pages":[{"ic":"👦","text":"Sam has a big brown dog."},{"ic":"🪵","text":"The dog can hop on a log."},{"ic":"😄","text":"Sam and his dog love to run."}],"questions":[{"q":"What colour is Sam's dog?","choices":["Black","Brown","White"],"ans":1},{"q":"What can the dog hop on?","choices":["A log","A bus","A pot"],"ans":0},{"q":"What do Sam and his dog love to do?","choices":["Sit still","Dig a pit","Run"],"ans":2}]},{"id":"s03","level":1,"ic":"👒","title":"The Big Hat","pages":[{"ic":"👒","text":"Meg put on a big sun hat."},{"ic":"💨","text":"A gust of wind blew the hat off."},{"ic":"🏃","text":"Dad ran and got the hat back."}],"questions":[{"q":"Who put on the sun hat?","choices":["Meg","Sam","Ben"],"ans":0},{"q":"What blew the hat off?","choices":["A dog","The wind","A bird"],"ans":1},{"q":"Who got the hat back?","choices":["Mum","The cat","Dad"],"ans":2}]},{"id":"s04","level":1,"ic":"🐞","title":"A Bug in a Cup","pages":[{"ic":"☕","text":"Tom saw a tiny red bug in a cup."},{"ic":"🍃","text":"He put a green leaf in the cup."},{"ic":"🐞","text":"The bug went up the leaf and flew off."}],"questions":[{"q":"Where was the tiny bug?","choices":["In a bag","In a cup","In a tin"],"ans":1},{"q":"What did Tom put in the cup?","choices":["A green leaf","Some milk","A pen"],"ans":0},{"q":"What did the bug do at the end?","choices":["Fell asleep","Hid inside","Flew off"],"ans":2}]},{"id":"s05","level":2,"ic":"🐟","title":"The Blue Fish","pages":[{"ic":"🏞️","text":"A little blue fish swam in the pond."},{"ic":"🐸","text":"A green frog sat on a flat rock."},{"ic":"💦","text":"The frog jumped in with a big splash."},{"ic":"🐟","text":"The fish and the frog swam together."}],"questions":[{"q":"Where did the frog sit first?","choices":["On a flat rock","In a tree","On a boat"],"ans":0},{"q":"What sound did the frog make?","choices":["A loud clap","A big splash","A soft ring"],"ans":1},{"q":"What did they do at the end?","choices":["Went to sleep","Hid in mud","Swam together"],"ans":2}]},{"id":"s06","level":2,"ic":"🥁","title":"Ben's Drum","pages":[{"ic":"🎁","text":"Ben got a shiny drum for his birthday."},{"ic":"🥁","text":"He hit the drum: bang, bang, boom!"},{"ic":"🎵","text":"His little sister clapped to the beat."},{"ic":"😄","text":"They marched all round the room."}],"questions":[{"q":"When did Ben get the drum?","choices":["On Monday","For his birthday","At school"],"ans":1},{"q":"What did Ben's sister do?","choices":["Clapped to the beat","Read a book","Went outside"],"ans":0},{"q":"Where did they march?","choices":["Down the road","In the park","Round the room"],"ans":2}]},{"id":"s07","level":2,"ic":"🏪","title":"A Trip to the Shop","pages":[{"ic":"🛍️","text":"Mum and Ali walked down the path to the shop."},{"ic":"🥛","text":"They put fresh milk and six plums in the basket."},{"ic":"🍪","text":"Mum picked a pack of crisp biscuits too."},{"ic":"🏡","text":"Ali helped carry the bag all the way home."}],"questions":[{"q":"How many plums did they buy?","choices":["Six","Two","Ten"],"ans":0},{"q":"What did Mum pick too?","choices":["A new cap","Crisp biscuits","Red apples"],"ans":1},{"q":"How did Ali help Mum?","choices":["He drove a van","He cooked tea","He carried the bag"],"ans":2}]},{"id":"s08","level":2,"ic":"🐚","title":"Shells on the Sand","pages":[{"ic":"🏖️","text":"Nora walked on the soft, warm sand."},{"ic":"🐚","text":"She found three pink shells near a rock."},{"ic":"🦀","text":"A small crab ran past her toes."},{"ic":"🧺","text":"Nora kept her shells safe in a tin box."}],"questions":[{"q":"How many pink shells did Nora find?","choices":["One","Three","Five"],"ans":1},{"q":"What ran past Nora's toes?","choices":["A small crab","A brown dog","A white duck"],"ans":0},{"q":"Where did Nora keep her shells?","choices":["In her shoe","In her hat","In a tin box"],"ans":2}]},{"id":"s09","level":3,"ic":"🪁","title":"Mia's Yellow Kite","pages":[{"ic":"🌬️","text":"It was a bright and breezy afternoon in the park."},{"ic":"🪁","text":"Mia held the string and let her yellow kite rise."},{"ic":"☁️","text":"Its long tail danced high under a white cloud."},{"ic":"😊","text":"Mia smiled as she watched her kite soar."}],"questions":[{"q":"What was the weather like?","choices":["Bright and breezy","Dark and snowy","Wet and foggy"],"ans":0},{"q":"What colour was Mia's kite?","choices":["Green","Yellow","Purple"],"ans":1},{"q":"Where did the kite's tail dance?","choices":["In a pond","On a bench","Under a white cloud"],"ans":2}]},{"id":"s10","level":3,"ic":"🐥","title":"The Lost Duckling","pages":[{"ic":"🐥","text":"A fluffy duckling wandered behind a tall bush."},{"ic":"🌿","text":"He could not see his mother anywhere."},{"ic":"🦆","text":"He gave a loud peep, and Mother Duck heard him."},{"ic":"💧","text":"Soon he waddled happily back to the pond."}],"questions":[{"q":"Where did the duckling wander?","choices":["Into a barn","Behind a tall bush","Up a hill"],"ans":1},{"q":"How did Mother Duck find him?","choices":["She heard his loud peep","A dog told her","She saw a flag"],"ans":0},{"q":"Where did they go together?","choices":["To the road","To a shop","Back to the pond"],"ans":2}]},{"id":"s11","level":3,"ic":"🎂","title":"Baking with Mum","pages":[{"ic":"🥣","text":"Omar put on an apron to bake a cake with Mum."},{"ic":"🥚","text":"They mixed flour, butter, eggs, and sweet honey in a bowl."},{"ic":"🔥","text":"Soon a warm smell filled the whole kitchen."},{"ic":"🍰","text":"They shared slices with Dad after dinner."}],"questions":[{"q":"What did Omar put on before baking?","choices":["An apron","A raincoat","Boots"],"ans":0},{"q":"What sweet thing went into the bowl?","choices":["Jam","Honey","Lemon"],"ans":1},{"q":"When did they share the cake?","choices":["At breakfast","In the morning","After dinner"],"ans":2}]},{"id":"s12","level":3,"ic":"⛵","title":"The Rainy Day Boat","pages":[{"ic":"🌧️","text":"Rain tapped softly against the bedroom window."},{"ic":"📄","text":"Lina folded stiff blue paper into a neat little boat."},{"ic":"💧","text":"When the rain stopped, she sailed it in a clear puddle."},{"ic":"🌈","text":"Just then, a bright rainbow arched across the sky."}],"questions":[{"q":"What did Lina make from blue paper?","choices":["A paper plane","A little boat","A paper hat"],"ans":1},{"q":"Where did she sail her boat?","choices":["In a clear puddle","In the bath","In a river"],"ans":0},{"q":"What appeared across the sky?","choices":["A full moon","Thick snow","A bright rainbow"],"ans":2}]},{"id":"s13","level":4,"ic":"🐿️","title":"Pip the Clever Squirrel","pages":[{"ic":"🐿️","text":"Pip the squirrel lived high up in an old oak tree."},{"ic":"🥜","text":"Every autumn, he gathered crunchy nuts and hid them safely."},{"ic":"❄️","text":"One frosty morning, thick white snow covered the ground."},{"ic":"🏡","text":"Pip stayed cosy inside his nest with plenty to eat."}],"questions":[{"q":"Where did Pip live?","choices":["In an old oak tree","Under a bridge","In a garden shed"],"ans":0},{"q":"When did Pip gather his nuts?","choices":["In winter","Every autumn","At night"],"ans":1},{"q":"Why was Pip cosy on the snowy morning?","choices":["He wore a scarf","He flew south","He had saved plenty of food"],"ans":2}]},{"id":"s14","level":4,"ic":"🥭","title":"Grandad's Mango Tree","pages":[{"ic":"👴","text":"Grandad had a tall mango tree at the back of his garden."},{"ic":"🥭","text":"In summer, ripe golden mangoes hung from every branch."},{"ic":"🧺","text":"Zara and Grandad filled a whole wicker basket together."},{"ic":"🏘️","text":"They gave sweet mangoes to all the neighbours on the lane."}],"questions":[{"q":"When were the mangoes ripe?","choices":["In winter","In summer","In spring"],"ans":1},{"q":"What did Zara and Grandad fill?","choices":["A wicker basket","A blue bucket","A paper bag"],"ans":0},{"q":"Who did they share the mangoes with?","choices":["The birds","Their school","The neighbours"],"ans":2}]},{"id":"s15","level":4,"ic":"🚲","title":"The Red Bicycle","pages":[{"ic":"🚲","text":"Tariq was learning to ride his shiny red bicycle."},{"ic":"😬","text":"At first the pedals wobbled, and he had to stop."},{"ic":"👨","text":"Dad held the seat gently and said, 'Look straight ahead!'"},{"ic":"🎉","text":"Soon Tariq pedalled all the way to the gate by himself."}],"questions":[{"q":"What happened at first when Tariq rode?","choices":["The pedals wobbled","It started to rain","The bell broke"],"ans":0},{"q":"What advice did Dad give Tariq?","choices":["Pedal backwards","Look straight ahead","Close your eyes"],"ans":1},{"q":"How far did Tariq ride by himself?","choices":["Round the park","To the shop","To the gate"],"ans":2}]},{"id":"s16","level":4,"ic":"🧺","title":"Picnic in the Park","pages":[{"ic":"🌞","text":"On Saturday morning, the family spread a blanket under a shady tree."},{"ic":"🥪","text":"They packed cheese sandwiches, juicy grapes, and cool water."},{"ic":"🐦","text":"A cheeky robin hopped close hoping for a tiny crumb."},{"ic":"⚽","text":"After lunch, everyone played football on the soft grass."}],"questions":[{"q":"Where did they spread the blanket?","choices":["By the road","Under a shady tree","On a bench"],"ans":1},{"q":"Why did the robin hop close?","choices":["Hoping for a crumb","To play football","To take a nap"],"ans":0},{"q":"What did they do after lunch?","choices":["Went straight home","Flew a kite","Played football"],"ans":2}]},{"id":"s17","level":5,"ic":"🏮","title":"The Little Lantern","pages":[{"ic":"🌆","text":"One stormy evening, all the lights in the house went out."},{"ic":"🏮","text":"Mum lit a small brass lantern that cast a warm golden glow."},{"ic":"🖐️","text":"Dad made shadow rabbits and birds on the wall with his hands."},{"ic":"😄","text":"By the time the lights came back, nobody wanted the game to end."}],"questions":[{"q":"Why did the lights go out?","choices":["It was a stormy evening","It was bedtime","They forgot to switch on"],"ans":0},{"q":"What did Dad make on the wall?","choices":["Painted stars","Shadow rabbits and birds","Paper boats"],"ans":1},{"q":"How did the family feel about the evening?","choices":["They were bored","They were cross","They loved the shadow game"],"ans":2}]},{"id":"s18","level":5,"ic":"🐱","title":"Nadia and the Stray Kitten","pages":[{"ic":"🌧️","text":"Nadia heard a tiny mew coming from behind the garden gate."},{"ic":"🐱","text":"A shivering grey kitten was hiding out of the cold rain."},{"ic":"🧣","text":"Nadia wrapped it in a dry towel and gave it a saucer of warm milk."},{"ic":"💛","text":"The kitten purred softly and curled up beside her."}],"questions":[{"q":"Where was the grey kitten hiding?","choices":["Inside the kitchen","Behind the garden gate","On the roof"],"ans":1},{"q":"What did Nadia give the kitten?","choices":["A dry towel and warm milk","A woollen hat","A slice of bread"],"ans":0},{"q":"How do we know the kitten felt safe?","choices":["It ran away fast","It climbed a tree","It purred and curled up"],"ans":2}]},{"id":"s19","level":5,"ic":"🌱","title":"The Seed That Grew Tall","pages":[{"ic":"🌻","text":"Yusuf planted a striped sunflower seed in a clay pot."},{"ic":"💧","text":"Every morning he watered the soil and set the pot in the sunshine."},{"ic":"🌿","text":"Weeks passed before a sturdy green shoot pushed through the earth."},{"ic":"🌞","text":"By July, a giant yellow flower smiled taller than Yusuf himself."}],"questions":[{"q":"What kind of seed did Yusuf plant?","choices":["A sunflower seed","An apple seed","A bean seed"],"ans":0},{"q":"What did Yusuf do every morning?","choices":["Moved it to the dark","Watered it and gave it sun","Picked the leaves"],"ans":1},{"q":"How tall was the flower by July?","choices":["Smaller than a cup","As wide as a door","Taller than Yusuf"],"ans":2}]},{"id":"s20","level":5,"ic":"✈️","title":"The Paper Aeroplane Race","pages":[{"ic":"📄","text":"Hana and her brother Bilal folded two crisp paper aeroplanes."},{"ic":"📐","text":"Bilal made wide wings, while Hana folded sharp, narrow wings."},{"ic":"✈️","text":"They stood at the garden steps and launched them on the count of three."},{"ic":"🏆","text":"Hana's plane glided furthest, so she taught Bilal her neat fold."}],"questions":[{"q":"How were Hana's wings shaped?","choices":["Wide and round","Sharp and narrow","Short and bent"],"ans":1},{"q":"Where did they launch the aeroplanes?","choices":["At the garden steps","From the roof","In the street"],"ans":0},{"q":"What kind thing did Hana do after winning?","choices":["Hid her plane","Laughed at Bilal","Taught Bilal her fold"],"ans":2}]}];
+
+  function fmtNum(n) {
+    if (!DIGITS) return String(n);
+    return String(n).replace(/[0-9]/g, d => DIGITS[+d]);
+  }
+
+  function defaultState() {
+    return {
+      muted: false,
+      autoRead: false,
+      soundFx: true,
+      storiesRead: 0,
+      totalQs: 0,
+      totalFirstTry: 0,
+      done: {} // storyId -> { reads, bestScore, mastered }
+    };
+  }
+
+  let state = loadState();
+  let tab = 'stories';
+  let screen = 'home'; // 'home' | 'read' | 'quiz' | 'complete'
+  let session = null;
+  let showLookback = false;
+  let currentAudio = null;
+  let audioCtx = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return { ...defaultState(), ...parsed, done: parsed.done || {} };
+    } catch { return defaultState(); }
+  }
+  function saveState() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  function getCtx() {
+    if (!audioCtx) {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (C) audioCtx = new C();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function tone(freq, dur, offset = 0, peak = 0.12, type = 'sine') {
+    if (state.muted || !state.soundFx) return;
+    const ctx = getCtx();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + offset;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+  }
+  const fxTap = () => tone(520, 0.06, 0, 0.07, 'triangle');
+  const fxOk = () => { tone(523.25, 0.13, 0, 0.13); tone(659.25, 0.18, 0.09, 0.14); };
+  const fxWrong = () => tone(215, 0.15, 0, 0.09, 'triangle');
+  const fxDone = () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.22, i * 0.1, 0.13));
+
+  function stopAudio() {
+    if (currentAudio) {
+      try { currentAudio.pause(); currentAudio.currentTime = 0; } catch {}
+      currentAudio = null;
+    }
+  }
+  function playMp3(name, fallbackText = '') {
+    if (state.muted) return;
+    stopAudio();
+    const a = new Audio(`./audio/${name}.mp3`);
+    currentAudio = a;
+    a.onerror = () => {
+      if (fallbackText && 'speechSynthesis' in window) {
+        try {
+          const u = new SpeechSynthesisUtterance(fallbackText);
+          u.lang = SPEECH_LANG;
+          u.rate = 0.88;
+          window.speechSynthesis.speak(u);
+        } catch {}
+      }
+    };
+    a.play().catch(() => {});
+  }
+
+  const shuffle = arr => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  function recommendedStory() {
+    const unmastered = STORIES.find(st => !state.done[st.id]?.mastered);
+    return unmastered || STORIES[0];
+  }
+
+  function startStory(storyId) {
+    const story = STORIES.find(s => s.id === storyId) || STORIES[0];
+    const qOrder = story.questions.map((q, qIdx) => {
+      const opts = shuffle(q.choices.map((text, origIdx) => ({ text, isAns: origIdx === q.ans })));
+      return { qIdx, q: q.q, opts };
+    });
+    session = {
+      story,
+      pageIdx: 0,
+      qPos: 0,
+      questions: qOrder,
+      firstTryCount: 0,
+      missesThisQ: 0,
+      lookedBack: false,
+      cooldown: false,
+      shakeOpt: -1,
+      revealIdx: -1,
+      solved: false,
+      feedback: '',
+      feedbackKind: ''
+    };
+    showLookback = false;
+    tab = 'stories';
+    screen = 'read';
+    stopAudio();
+    render();
+    if (state.autoRead) {
+      setTimeout(() => {
+        if (screen === 'read' && session && session.story.id === story.id) {
+          playMp3(`${story.id}_p1`, story.pages[0].text);
+        }
+      }, 250);
+    }
+  }
+
+  function goPage(delta) {
+    if (!session) return;
+    stopAudio();
+    fxTap();
+    const next = session.pageIdx + delta;
+    if (next < 0) return;
+    if (next >= session.story.pages.length) {
+      screen = 'quiz';
+      session.qPos = 0;
+      resetQ();
+      render();
+      return;
+    }
+    session.pageIdx = next;
+    render();
+    if (state.autoRead) {
+      const st = session.story;
+      const p = st.pages[session.pageIdx];
+      setTimeout(() => {
+        if (screen === 'read' && session && session.story.id === st.id) {
+          playMp3(`${st.id}_p${session.pageIdx + 1}`, p.text);
+        }
+      }, 200);
+    }
+  }
+
+  function resetQ() {
+    session.missesThisQ = 0;
+    session.lookedBack = false;
+    session.cooldown = false;
+    session.shakeOpt = -1;
+    session.revealIdx = -1;
+    session.solved = false;
+    session.feedback = '';
+    session.feedbackKind = '';
+    showLookback = false;
+  }
+
+  function chooseOption(optIdx) {
+    if (!session || session.solved || session.cooldown) return;
+    const curSess = session;
+    const curPos = session.qPos;
+    const item = session.questions[curPos];
+    const picked = item.opts[optIdx];
+    if (!picked) return;
+
+    if (picked.isAns) {
+      const wasFirst = session.missesThisQ === 0 && !session.lookedBack;
+      session.solved = true;
+      session.revealIdx = optIdx;
+      if (wasFirst) session.firstTryCount += 1;
+      const pIdx = Math.floor(Math.random() * S.praises.length);
+      session.feedback = S.praises[pIdx];
+      session.feedbackKind = 'ok';
+      state.totalQs += 1;
+      if (wasFirst) state.totalFirstTry += 1;
+      saveState();
+      fxOk();
+      render();
+      playMp3(`praise${pIdx + 1}`, S.praises[pIdx]);
+      setTimeout(() => advanceQuestion(curSess, curPos), 1100);
+    } else {
+      session.missesThisQ += 1;
+      session.cooldown = true;
+      session.shakeOpt = optIdx;
+      fxWrong();
+      if (session.missesThisQ >= 2) {
+        const rightIdx = item.opts.findIndex(o => o.isAns);
+        session.solved = true;
+        session.revealIdx = rightIdx;
+        session.feedback = S.revealPrefix + item.opts[rightIdx].text;
+        session.feedbackKind = 'try';
+        state.totalQs += 1;
+        saveState();
+        render();
+        setTimeout(() => advanceQuestion(curSess, curPos), 1600);
+      } else {
+        session.feedback = S.tryAgain;
+        session.feedbackKind = 'try';
+        playMp3('try', S.tryAgain);
+        render();
+        setTimeout(() => {
+          if (session !== curSess || screen !== 'quiz' || session.qPos !== curPos) return;
+          session.cooldown = false;
+          session.shakeOpt = -1;
+          render();
+        }, 800);
+      }
+    }
+  }
+
+  function advanceQuestion(curSess, curPos) {
+    if (session !== curSess || screen !== 'quiz' || session.qPos !== curPos) return;
+    if (session.qPos + 1 < session.questions.length) {
+      session.qPos += 1;
+      resetQ();
+      render();
+    } else {
+      const st = session.story;
+      const prev = state.done[st.id] || { reads: 0, bestScore: 0, mastered: false };
+      prev.reads += 1;
+      prev.bestScore = Math.max(prev.bestScore, session.firstTryCount);
+      if (session.firstTryCount === session.questions.length) prev.mastered = true;
+      state.done[st.id] = prev;
+      state.storiesRead += 1;
+      saveState();
+      screen = 'complete';
+      fxDone();
+      render();
+      playMp3('praise1', S.praises[0]);
+    }
+  }
+
+  function renderHome() {
+    const rec = recommendedStory();
+    const recLvl = LEVELS[rec.level - 1];
+
+    const levelsHtml = LEVELS.map(lvl => {
+      const list = STORIES.filter(s => s.level === lvl.id);
+      const cards = list.map(st => {
+        const recInfo = state.done[st.id];
+        const isDone = !!recInfo?.mastered;
+        const isNext = st.id === rec.id;
+        let badge = '';
+        if (isDone) badge = '<span class="story-badge ok">✓</span>';
+        else if (isNext) badge = `<span class="story-badge rec">${S.nextBadge}</span>`;
+        else if (recInfo && recInfo.reads > 0) badge = `<span class="story-badge try">${fmtNum(recInfo.bestScore)}/${fmtNum(st.questions.length)}</span>`;
+        return `
+          <button class="story-card ${isNext ? 'next-up' : ''} ${isDone ? 'done' : ''}" onclick="window.__openStory('${st.id}')">
+            ${badge}
+            <span class="story-ic">${st.ic}</span>
+            <span class="story-name">${st.title}</span>
+            <span class="story-meta">${fmtNum(st.pages.length)} ${S.pagesUnit} · ${fmtNum(st.questions.length)} ${S.qsUnit}</span>
+          </button>`;
+      }).join('');
+      return `
+        <div class="level-head">
+          <div class="level-title">${S.levelLabel} ${fmtNum(lvl.id)} · ${lvl.title}</div>
+          <div class="level-sub">${lvl.sub}</div>
+        </div>
+        <div class="story-grid">${cards}</div>`;
+    }).join('');
+
+    return `
+      <div class="card hero">
+        <div class="hero-badge">✦ ${S.heroBadge}</div>
+        <h1>${S.heroTitle}</h1>
+        <p>${rec.ic} ${rec.title} — ${S.levelLabel} ${fmtNum(rec.level)}: ${recLvl.title}</p>
+        <button class="primary-btn" id="btnStartHero" onclick="window.__openStory('${rec.id}')">${S.startBtn} →</button>
+      </div>
+      ${levelsHtml}
+    `;
+  }
+
+  function renderRead() {
+    const st = session.story;
+    const p = st.pages[session.pageIdx];
+    const total = st.pages.length;
+    const isLast = session.pageIdx === total - 1;
+    const dots = st.pages.map((_, i) =>
+      `<div class="pdot ${i < session.pageIdx ? 'done' : i === session.pageIdx ? 'current' : ''}"></div>`
+    ).join('');
+
+    return `
+      <div class="play-head">
+        <button class="back-btn" onclick="window.__goHome()" aria-label="${S.backAria}">←</button>
+        <div class="progress-dots">${dots}</div>
+        <div class="round-count">${fmtNum(session.pageIdx + 1)}/${fmtNum(total)}</div>
+      </div>
+
+      <div class="page-card">
+        <div class="page-top">
+          <span class="story-tag">${st.ic} ${st.title}</span>
+          <button class="speak-btn" id="btnSpeakPage" onclick="window.__speakPage()">🔊 ${S.listen}</button>
+        </div>
+        <div class="scene-stage">${p.ic}</div>
+        <p class="story-text" id="storyText">${p.text}</p>
+      </div>
+
+      <div class="page-nav">
+        <button class="secondary-btn" ${session.pageIdx === 0 ? 'disabled' : ''} onclick="window.__goPage(-1)">← ${S.prevPage}</button>
+        <button class="primary-btn" id="btnNextPage" onclick="window.__goPage(1)">${isLast ? S.toQuestions : S.nextPage} →</button>
+      </div>
+    `;
+  }
+
+  function renderQuiz() {
+    const st = session.story;
+    const item = session.questions[session.qPos];
+    const total = session.questions.length;
+    const dots = session.questions.map((_, i) =>
+      `<div class="pdot ${i < session.qPos ? 'done' : i === session.qPos ? 'current' : ''}"></div>`
+    ).join('');
+
+    const optsHtml = item.opts.map((o, idx) => {
+      const cls = ['opt-btn'];
+      if (session.solved && idx === session.revealIdx) cls.push('correct');
+      else if (session.shakeOpt === idx) cls.push('shake');
+      return `
+        <button class="${cls.join(' ')}" data-ans="${o.isAns ? '1' : '0'}" ${session.solved ? 'disabled' : ''} onclick="window.__choose(${idx})">
+          <span class="opt-letter">${OPT_LETTERS[idx]}</span>
+          <span>${o.text}</span>
+        </button>`;
+    }).join('');
+
+    const lookbackBtn = session.missesThisQ >= 1 && !session.solved
+      ? `<button class="lookback-btn" id="btnLookback" onclick="window.__openLookback()">📖 ${S.lookBack}</button>`
+      : '';
+
+    const modalHtml = showLookback ? `
+      <div class="modal-backdrop" onclick="window.__closeLookback()">
+        <div class="modal-sheet" onclick="event.stopPropagation()">
+          <div class="modal-head">
+            <div class="modal-title">${st.ic} ${st.title}</div>
+            <button class="secondary-btn" style="min-height:36px;padding:4px 12px" onclick="window.__closeLookback()">${S.closeBtn}</button>
+          </div>
+          ${st.pages.map(pg => `<div class="modal-line"><span class="modal-ic">${pg.ic}</span><span>${pg.text}</span></div>`).join('')}
+        </div>
+      </div>` : '';
+
+    return `
+      <div class="play-head">
+        <button class="back-btn" onclick="window.__goHome()" aria-label="${S.backAria}">←</button>
+        <div class="progress-dots">${dots}</div>
+        <div class="round-count">${fmtNum(session.qPos + 1)}/${fmtNum(total)}</div>
+      </div>
+
+      <div class="quiz-card">
+        <div class="page-top" style="margin-bottom:6px">
+          <span class="story-tag">${st.ic} ${st.title}</span>
+          <button class="speak-btn" id="btnSpeakQ" onclick="window.__speakQ()">🔊 ${S.listen}</button>
+        </div>
+        <div class="q-text" id="quizQuestion">${item.q}</div>
+      </div>
+
+      <div class="choices-col${session.cooldown ? ' cooling' : ''}">${optsHtml}</div>
+      <div class="quiz-tools">${lookbackBtn}</div>
+      <div class="feedback-banner ${session.feedbackKind === 'try' ? 'try' : ''}">${session.feedback}</div>
+      ${modalHtml}
+    `;
+  }
+
+  function renderComplete() {
+    const st = session.story;
+    const idx = STORIES.findIndex(x => x.id === st.id);
+    const nextStory = STORIES[(idx + 1) % STORIES.length];
+    const clean = session.firstTryCount === session.questions.length;
+
+    return `
+      <div class="card complete-card">
+        <div class="trophy">${clean ? '🌟' : '📖'}</div>
+        <h2>${clean ? S.doneClean : S.doneGood}</h2>
+        <p>${st.ic} ${st.title}</p>
+        <div class="stat-row">
+          <div class="stat-box">
+            <div class="stat-val">${fmtNum(session.firstTryCount)}/${fmtNum(session.questions.length)}</div>
+            <div class="stat-lbl">${S.firstTry}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">${fmtNum(STORIES.filter(x => state.done[x.id]?.mastered).length)}/${fmtNum(STORIES.length)}</div>
+            <div class="stat-lbl">${S.masteredLbl}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">${fmtNum(state.storiesRead)}</div>
+            <div class="stat-lbl">${S.readsLbl}</div>
+          </div>
+        </div>
+        <div class="btn-stack">
+          <button class="primary-btn" onclick="window.__openStory('${nextStory.id}')">${S.nextStory}: ${nextStory.title} →</button>
+          <button class="secondary-btn" onclick="window.__openStory('${st.id}')">${S.readAgain}</button>
+          <button class="secondary-btn" onclick="window.__goHome()">${S.allStories}</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderProgress() {
+    const masteredAll = STORIES.filter(x => state.done[x.id]?.mastered).length;
+    const acc = state.totalQs ? Math.round((state.totalFirstTry / state.totalQs) * 100) : 0;
+
+    const rows = LEVELS.map(lvl => {
+      const list = STORIES.filter(x => x.level === lvl.id);
+      const m = list.filter(x => state.done[x.id]?.mastered).length;
+      const pct = Math.round((m / list.length) * 100);
+      return `
+        <div class="mastery-row">
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;font-weight:600;font-size:14px">
+              <span>${S.levelLabel} ${fmtNum(lvl.id)} · ${lvl.title}</span>
+              <span style="color:var(--muted)">${fmtNum(m)}/${fmtNum(list.length)}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        </div>`;
+    }).join('');
+
+    return `
+      <div class="parent-grid">
+        <div class="parent-stat">
+          <div class="val">${fmtNum(masteredAll)}/${fmtNum(STORIES.length)}</div>
+          <div class="lbl">${S.masteredLbl}</div>
+        </div>
+        <div class="parent-stat">
+          <div class="val">${fmtNum(acc)}%</div>
+          <div class="lbl">${S.accuracyLbl}</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="level-title" style="margin-bottom:8px">${S.levelProgress}</div>
+        ${rows}
+      </div>
+
+      <div class="card">
+        <div class="level-title" style="margin-bottom:6px">${S.settingsTitle}</div>
+        <div class="toggle-row">
+          <span>${S.autoReadLabel}</span>
+          <button class="switch ${state.autoRead ? 'on' : ''}" onclick="window.__togglePref('autoRead')" aria-label="Auto read"></button>
+        </div>
+        <div class="toggle-row">
+          <span>${S.soundFxLabel}</span>
+          <button class="switch ${state.soundFx ? 'on' : ''}" onclick="window.__togglePref('soundFx')" aria-label="Sound FX"></button>
+        </div>
+        <button class="danger-btn" onclick="window.__reset()">${S.resetBtn}</button>
+      </div>
+    `;
+  }
+
+  function render() {
+    const muteBtn = document.getElementById('btnMute');
+    muteBtn.textContent = state.muted ? '🔇' : '🔊';
+    muteBtn.classList.toggle('muted', state.muted);
+    document.getElementById('navStories').classList.toggle('active', tab === 'stories');
+    document.getElementById('navProgress').classList.toggle('active', tab === 'progress');
+
+    const main = document.getElementById('main');
+    if (tab === 'progress') main.innerHTML = renderProgress();
+    else if (screen === 'read' && session) main.innerHTML = renderRead();
+    else if (screen === 'quiz' && session) main.innerHTML = renderQuiz();
+    else if (screen === 'complete' && session) main.innerHTML = renderComplete();
+    else main.innerHTML = renderHome();
+  }
+
+  window.toggleMute = () => { state.muted = !state.muted; saveState(); if (state.muted) stopAudio(); render(); };
+  window.setTab = t => { tab = t; stopAudio(); showLookback = false; render(); };
+  window.__openStory = id => startStory(id);
+  window.__goHome = () => { stopAudio(); screen = 'home'; session = null; showLookback = false; render(); };
+  window.__goPage = d => goPage(d);
+  window.__speakPage = () => {
+    if (!session) return;
+    const st = session.story;
+    playMp3(`${st.id}_p${session.pageIdx + 1}`, st.pages[session.pageIdx].text);
+  };
+  window.__speakQ = () => {
+    if (!session) return;
+    const st = session.story;
+    const item = session.questions[session.qPos];
+    playMp3(`${st.id}_q${item.qIdx + 1}`, item.q);
+  };
+  window.__choose = idx => chooseOption(idx);
+  window.__openLookback = () => { if (session) { session.lookedBack = true; showLookback = true; render(); } };
+  window.__closeLookback = () => { showLookback = false; render(); };
+  window.__togglePref = k => { state[k] = !state[k]; saveState(); render(); };
+  window.__reset = () => {
+    if (confirm(S.resetConfirm)) {
+      state = defaultState(); saveState(); screen = 'home'; session = null; render();
+    }
+  };
+
+  render();
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
